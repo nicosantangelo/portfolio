@@ -1,11 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Centered from '../components/Centered.astro';
+import { getPosts } from '../utils/blog';
 
-const posts = await getCollection('blog');
-posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const lastPost = posts[0];
+// This is a list of things I wrote, so skip guests
+const lastPost = (await getPosts()).find((post) => !post.data.guest);
 ---
 
 <BaseLayout title="projects | nicosantangelo" description="Projects that I've worked on">
@@ -17,7 +16,6 @@ const lastPost = posts[0];
           <a href="https://broken.nicosantangelo.com">
             Broken software exhibition
           </a>
-        </li>
         </li>
         <li>
           <a href="https://github.com/nicosantangelo?tab=repositories&q=chrome-extension">
@@ -32,9 +30,11 @@ const lastPost = posts[0];
         <li>
           <a href="http://langyapp.github.io/">Langy (macOS tool)</a>
         </li>
-        <li>
-          <a href={`/blog/${lastPost.slug}`}>Last blog post</a>
-        </li>
+        {lastPost && (
+          <li>
+            <a href={`/blog/${lastPost.id}`}>Last blog post</a>
+          </li>
+        )}
       </ul>
     </div>
   </Centered>

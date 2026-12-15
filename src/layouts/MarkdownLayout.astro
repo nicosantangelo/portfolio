@@ -1,17 +1,55 @@
 ---
+import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
+import { formatDate, getReadingTime } from '../utils/blog';
 import '@fontsource-variable/inter';
 import '../styles/markdown.css';
 
 interface Props {
-  title?: string;
+  post: CollectionEntry<'blog'>;
+  newer?: CollectionEntry<'blog'>;
+  older?: CollectionEntry<'blog'>;
 }
 
-const { title } = Astro.props;
+const { post, newer, older } = Astro.props;
+const { title, description, date, updated, guest } = post.data;
 ---
 
-<BaseLayout title={title}>
-  <div class="markdown">
-    <slot />
-  </div>
+<BaseLayout title={`${title} | nicosantangelo`} ogTitle={title} description={description} type="article">
+  <main class="markdown">
+    <article>
+      <header class="post-header">
+        <h1>{title}</h1>
+        {guest && (
+          <p class="post-guest">
+            by <a href={guest.url}>{guest.name}</a>
+          </p>
+        )}
+        <p class="post-meta">
+          <span><time datetime={date.toISOString()}>{formatDate(date)}</time></span>
+          {updated && (
+            <span>Updated <time datetime={updated.toISOString()}>{formatDate(updated)}</time></span>
+          )}
+          <span>{getReadingTime(post.body)} min read</span>
+        </p>
+      </header>
+      <slot />
+    </article>
+    {(newer || older) && (
+      <nav class="post-nav" aria-label="More posts">
+        {older && (
+          <a href={`/blog/${older.id}`}>
+            <span>← Older</span>
+            {older.data.title}
+          </a>
+        )}
+        {newer && (
+          <a class="post-nav-newer" href={`/blog/${newer.id}`}>
+            <span>Newer →</span>
+            {newer.data.title}
+          </a>
+        )}
+      </nav>
+    )}
+  </main>
 </BaseLayout>

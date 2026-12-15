@@ -1,43 +1,58 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getPosts } from '../../utils/blog';
 
-const posts = await getCollection('blog');
-posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = await getPosts();
 ---
 
 <BaseLayout title="blog | nicosantangelo" description="Some words that I've written">
-  <div class="blogs">
+  <main class="blogs">
     <ul class="list">
-      {posts.map((post) => (
+      {posts.map(({ id, data }) => (
         <li>
-          <div class="date">{post.data.date.toISOString().split('T')[0]}</div>
-          <div class="name">
-            <a href={`/blog/${post.id}`}>{post.data.title}</a>
+          <div class="meta">
+            <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
+            {data.guest && <span> · by {data.guest.name}</span>}
           </div>
+          <a class="name" href={`/blog/${id}`}>{data.title}</a>
+          <p class="description">{data.description}</p>
         </li>
       ))}
     </ul>
-  </div>
+  </main>
 </BaseLayout>
 
 <style>
   .blogs {
-    margin: 6rem auto 1rem;
-    max-width: 48rem;
-    padding: 0.25rem;
+    margin: 0 auto;
+    max-width: 44.5rem;
+    padding: 7rem 1.25rem 4rem;
   }
 
-  .list li::marker {
-    color: var(--h2-color);
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 
-  .date {
-    margin-bottom: 4px;
+  .list li + li {
+    margin-top: 3rem;
+  }
+
+  .meta {
+    margin-bottom: 0.5rem;
     color: var(--gray);
+    font-size: 0.875rem;
   }
 
   .name {
-    font-size: 20px;
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+
+  .description {
+    margin: 0.5rem 0 0;
+    line-height: 1.6;
+    text-wrap: pretty;
   }
 </style>
