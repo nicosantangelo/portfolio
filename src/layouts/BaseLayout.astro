@@ -5,12 +5,19 @@ import '../styles/globals.css';
 interface Props {
   title?: string;
   description?: string;
+  /** Title for link previews, without the site name */
+  ogTitle?: string;
+  type?: 'website' | 'article';
 }
 
 const {
   title = 'nicosantangelo',
   description = "This is the personal website of Nicolás Santángelo (nicosantangelo), a programmer and all-round curious lad",
+  ogTitle = title,
+  type = 'website',
 } = Astro.props;
+
+const url = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!DOCTYPE html>
@@ -20,6 +27,14 @@ const {
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
     <title>{title}</title>
+    <link rel="canonical" href={url} />
+    <meta property="og:site_name" content="nicosantangelo" />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={url} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="alternate" type="application/rss+xml" title="nicosantangelo" href="/rss.xml" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-NGB9HHHLJL" is:inline></script>
     <script is:inline>

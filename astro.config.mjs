@@ -6,6 +6,7 @@ import rehypeAnchoredStrong from "./src/plugins/rehype-anchored-strong.ts";
 export default defineConfig({
   site: "https://nicosantangelo.com",
   markdown: {
+    shikiConfig: { theme: "dracula" },
     rehypePlugins: [
       rehypeSlug,
       [

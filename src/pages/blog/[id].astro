@@ -1,19 +1,20 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import MarkdownLayout from '../../layouts/MarkdownLayout.astro';
+import { getPosts } from '../../utils/blog';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  return posts.map((post) => ({
+  const posts = await getPosts();
+  return posts.map((post, index) => ({
     params: { id: post.id },
-    props: { post },
+    props: { post, newer: posts[index - 1], older: posts[index + 1] },
   }));
 }
 
-const { post } = Astro.props;
+const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<MarkdownLayout title={post.data.title}>
+<MarkdownLayout post={post} newer={newer} older={older}>
   <Content />
 </MarkdownLayout>
